@@ -1,4 +1,4 @@
-"""Build the VRChat extension content tree for an Ed25519 signer."""
+"""Build the VRChat Resources extension archive."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 import re
 import shutil
-import struct
 import subprocess
 import tempfile
 import tomllib
@@ -137,25 +136,12 @@ def content_files(staging: Path) -> dict[str, bytes]:
     }
 
 
-def content_digest(files: dict[str, bytes]) -> str:
-    digest = hashlib.sha256(b"ALCOMD-EXT-CONTENT-SHA256-V1\0")
-    for name, payload in sorted(files.items()):
-        encoded = name.encode("utf-8")
-        digest.update(struct.pack("<I", len(encoded)))
-        digest.update(encoded)
-        digest.update(struct.pack("<Q", len(payload)))
-        digest.update(payload)
-    return digest.hexdigest()
-
-def build(output: Path, fingerprint: str) -> str:
+def build(output: Path) -> None:
     if output.exists():
         raise FileExistsError(f"Output already exists: {output}")
     check_sources()
     manifest = (ROOT / MANIFEST).read_text(encoding="utf-8")
     metadata = tomllib.loads(manifest)
-    if metadata["publisher_key_fingerprint"] != f"ed25519-sha256:{'0' * 64}":
-        raise ValueError("Unexpected public fingerprint in the source manifest")
-    manifest = manifest.replace(metadata["publisher_key_fingerprint"], fingerprint, 1)
     resources = json.loads((ROOT / CATALOG).read_bytes())
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -172,20 +158,20 @@ def build(output: Path, fingerprint: str) -> str:
             files = template_inputs(template["key"], metadata["id"])
             write_archive(staging / path, files)
         build_guest(staging)
-        digest = content_digest(content_files(staging))
-        staging.rename(output)
-    return digest
+        archive = Path(temporary) / output.name
+        write_archive(archive, content_files(staging))
+        archive.rename(output)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publisher-fingerprint", required=True)
-    parser.add_argument("--output", default=ROOT / "dist/content", type=Path)
+    parser.add_argument("--output", default=ROOT / "dist/alcomd-vrchat-resources.alcomdextension", type=Path)
     arguments = parser.parse_args()
-    fingerprint = arguments.publisher_fingerprint
-    if not re.fullmatch(r"ed25519-sha256:[0-9a-f]{64}", fingerprint) or fingerprint.endswith(":" + "0" * 64):
-        parser.error("--publisher-fingerprint must contain a nonzero Ed25519 SHA-256 fingerprint")
-    print(f"packageDigest={build(arguments.output.resolve(), fingerprint)}")
+    output = arguments.output.resolve()
+    if output.suffix != ".alcomdextension" or output.exists() or output.is_symlink():
+        parser.error("--output must be a new .alcomdextension file")
+    build(output)
+    print(output)
 
 
 if __name__ == "__main__":
