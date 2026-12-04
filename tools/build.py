@@ -10,13 +10,12 @@ import re
 import shutil
 import subprocess
 import tempfile
-import tomllib
 import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "templates" / "scaffolds"
-MANIFEST = "alcomd-extension.toml"
+MANIFEST = "package.json"
 CATALOG = "component/resources.json"
 VPM_MANIFEST = "Packages/vpm-manifest.json"
 PLAYER_SETTINGS = "ProjectSettings/ProjectSettings.asset"
@@ -141,7 +140,7 @@ def build(output: Path) -> None:
         raise FileExistsError(f"Output already exists: {output}")
     check_sources()
     manifest = (ROOT / MANIFEST).read_text(encoding="utf-8")
-    metadata = tomllib.loads(manifest)
+    metadata = json.loads(manifest)
     resources = json.loads((ROOT / CATALOG).read_bytes())
 
     output.parent.mkdir(parents=True, exist_ok=True)

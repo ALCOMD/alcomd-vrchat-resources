@@ -14,6 +14,6 @@ Use Python 3.11 or later and the Rust toolchain in `rust-toolchain.toml`.
 python tools/build.py
 ```
 
-The build writes `dist/alcomd-vrchat-resources.alcomdextension`. The archive contains the compiled WASM component, the manifest, the resource catalog, and six portable template archives. [Template inputs and licensing](templates/scaffolds/README.md)
+The build writes `dist/alcomd-vrchat-resources.alcomdextension`. The archive contains the root `package.json` manifest, the compiled WASM component, the resource catalog, and six portable template archives. [Template inputs and licensing](templates/scaffolds/README.md)
 
 Install the package through ALCOMD and enable it to add the repositories and templates. The guest and build tools use AGPL-3.0-only. The Unity scaffold license accompanies every template.
