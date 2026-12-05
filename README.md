@@ -20,12 +20,13 @@ Install the package through ALCOMD and enable it to add the repositories and tem
 
 ## Publish
 
-Build the release assets from the version in `package.json`.
+Set the intended version in `package.json` and add the version's release notes to the [changelog](CHANGELOG.md). To check the candidate without publishing, run **Publish extension release** from Actions and enter the package version, such as `0.1.0`. Download `release-assets` from the run to review the extension archive, standalone manifest, and `SHA256SUMS.txt`.
+
+To publish, push a stable `vX.Y.Z` Git tag pointing to the commit that contains the matching `package.json` version. The workflow builds and verifies the same three assets, publishes the GitHub Release, and dispatches **Build extension listing** on the default branch. That workflow uses the [ALCOMD extension listing template](https://github.com/ALCOMD/Template-Extension-Listing) and this repository's `listing.toml` to publish to GitHub Pages.
+
+Build and verify the release assets locally with these commands.
 
 ```console
 python tools/build.py --release-dir dist/release
+python -B tools/publish_release.py verify --tag v0.1.0 --assets dist/release
 ```
-
-Upload all three files from `dist/release/` to the GitHub Release whose tag matches `v<version>`. The directory contains the `.alcomdextension` archive, its standalone package manifest, and `SHA256SUMS.txt`.
-
-The **Build extension listing** workflow uses the [ALCOMD extension listing template](https://github.com/ALCOMD/Template-Extension-Listing) and this repository's `listing.toml` to publish the listing to GitHub Pages. Run it from the default branch if publishing the release did not trigger a deployment. See the [changelog](CHANGELOG.md) for release notes.

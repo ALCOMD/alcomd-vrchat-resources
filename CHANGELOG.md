@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Stable version tags build and publish verified release assets and refresh the online listing. A manual Actions preview creates a downloadable copy of the release assets.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
