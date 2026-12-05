@@ -15,6 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "templates" / "scaffolds"
+PACKAGE_NAME = "alcomd-vrchat-resources"
 MANIFEST = "package.json"
 CATALOG = "component/resources.json"
 VPM_MANIFEST = "Packages/vpm-manifest.json"
@@ -162,14 +163,45 @@ def build(output: Path) -> None:
         archive.rename(output)
 
 
+def build_release(output: Path) -> None:
+    version = json.loads((ROOT / MANIFEST).read_bytes())["version"]
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9][0-9A-Za-z.+-]*", version):
+        raise ValueError("Expected a package version suitable for a release filename")
+    stem = f"{PACKAGE_NAME}-{version}"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix=".vrchat-release-") as temporary:
+        release = Path(temporary) / "release"
+        release.mkdir()
+        archive = release / f"{stem}.alcomdextension"
+        build(archive)
+        manifest = release / f"{stem}.package.json"
+        with zipfile.ZipFile(archive) as package:
+            manifest.write_bytes(package.read(MANIFEST))
+        digests = "".join(
+            f"{hashlib.sha256(asset.read_bytes()).hexdigest()}  {asset.name}\n"
+            for asset in (archive, manifest)
+        )
+        (release / "SHA256SUMS.txt").write_bytes(digests.encode("ascii"))
+        release.rename(output)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", default=ROOT / "dist/alcomd-vrchat-resources.alcomdextension", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--output", type=Path, help="write a new .alcomdextension archive")
+    mode.add_argument("--release-dir", type=Path, help="write the three release assets to a new directory")
     arguments = parser.parse_args()
-    output = arguments.output.resolve()
-    if output.suffix != ".alcomdextension" or output.exists() or output.is_symlink():
-        parser.error("--output must be a new .alcomdextension file")
-    build(output)
+    if arguments.release_dir is not None:
+        output = arguments.release_dir.absolute()
+        if output.exists() or output.is_symlink():
+            parser.error("--release-dir must be a new directory")
+        build_release(output)
+    else:
+        output = arguments.output or ROOT / f"dist/{PACKAGE_NAME}.alcomdextension"
+        output = output.absolute()
+        if output.suffix != ".alcomdextension" or output.exists() or output.is_symlink():
+            parser.error("--output must be a new .alcomdextension file")
+        build(output)
     print(output)
 
 
