@@ -9,7 +9,7 @@
         "url": "https://github.com/ALCOMD/alcomd-vrchat-resources",
         "text": "View on GitHub"
     },
-    "translations": {
+    "localizations": {
         "zh-CN": {
             "name": "ALCOMD VRChat 资源",
             "description": "适用于 ALCOMD 的 VRChat 存储库与项目模板。"
@@ -22,17 +22,9 @@
     "extensions": [
         {
             "id": "com.vrclearn.alcomd-vrchat-resources",
-            "description": "Adds the VRChat Official and Curated VPM repositories and Avatar and Worlds project templates.",
-            "translations": {
-                "zh-CN": {
-                    "displayName": "ALCOMD VRChat 资源",
-                    "description": "添加 VRChat 官方与精选 VPM 存储库，以及 Avatar 和 Worlds 项目模板。"
-                },
-                "ja-JP": {
-                    "displayName": "ALCOMD VRChat リソース",
-                    "description": "VRChat の公式・厳選 VPM リポジトリと、アバター・ワールドのプロジェクトテンプレートを追加します。"
-                }
-            }
+            "releases": [
+                "https://github.com/ALCOMD/alcomd-vrchat-resources/releases/download/v0.1.0/alcomd-vrchat-resources-0.1.0.alcomdextension"
+            ]
         }
     ]
 }

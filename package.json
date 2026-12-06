@@ -1,10 +1,26 @@
 {
     "schema": 1,
     "id": "com.vrclearn.alcomd-vrchat-resources",
-    "name": "ALCOMD VRChat Resources",
+    "displayName": "ALCOMD VRChat Resources",
+    "description": "Adds the VRChat Official and Curated VPM repositories and Avatar and Worlds project templates.",
+    "localizations": {
+        "en-US": { "displayName": "ALCOMD VRChat Resources" },
+        "zh-CN": {
+            "displayName": "ALCOMD VRChat Resources",
+            "description": "添加 VRChat 官方与精选 VPM 存储库，以及虚拟形象和世界项目模板。"
+        },
+        "ja-JP": {
+            "displayName": "ALCOMD VRChat Resources",
+            "description": "VRChat の公式・厳選 VPM リポジトリと、アバター・ワールドのプロジェクトテンプレートを追加します。"
+        }
+    },
     "version": "0.1.0",
     "api": 1,
-    "publisher_name": "VRCLearn",
+    "author": {
+        "name": "VRCLearn",
+        "email": "noreply@vrclearn.com",
+        "url": "https://github.com/VRCLearn"
+    },
     "license": "AGPL-3.0-only",
     "entrypoints": {
         "component": "component/extension.wasm"
