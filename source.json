@@ -7,17 +7,16 @@
     "siteUrl": "https://alcomd.github.io/alcomd-vrchat-resources/",
     "bannerUrl": "https://alcomd.github.io/Template-Extension-Listing/assets/banner.png",
     "bannerDarkUrl": "https://alcomd.github.io/Template-Extension-Listing/assets/banner-dark.png",
+    "faviconUrl": "https://alcomd.github.io/Template-Extension-Listing/assets/favicon.ico",
     "infoLink": {
         "url": "https://github.com/ALCOMD/alcomd-vrchat-resources",
         "text": "View on GitHub"
     },
     "localizations": {
         "zh-CN": {
-            "name": "ALCOMD VRChat 资源",
             "description": "适用于 ALCOMD 的 VRChat 存储库与项目模板。"
         },
         "ja-JP": {
-            "name": "ALCOMD VRChat リソース",
             "description": "ALCOMD 向けの VRChat リポジトリとプロジェクトテンプレート。"
         }
     },
