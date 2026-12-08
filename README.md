@@ -4,7 +4,7 @@ ALCOMD VRChat Resources supplies the VRChat Official and Curated VPM repositorie
 
 ## Install
 
-Open the [VRChat Resources extension listing](https://alcomd.github.io/alcomd-vrchat-resources/) and select **Install in ALCOMD**, or manually add the [extension source](https://alcomd.github.io/alcomd-vrchat-resources/sources/com.vrclearn.alcomd-vrchat-resources.json) in ALCOMD. Enable the extension after installation. Download the `.alcomdextension` archive from the [releases page](https://github.com/ALCOMD/alcomd-vrchat-resources/releases) for local installation.
+Open the [VRChat Resources extension listing](https://alcomd.github.io/alcomd-vrchat-resources/) and select **Install in ALCOMD**, or manually add the [extension source](https://alcomd.github.io/alcomd-vrchat-resources/com.vrclearn.alcomd-vrchat-resources/index.json) in ALCOMD. Enable the extension after installation. Download the `.alcomdextension` archive from the [releases page](https://github.com/ALCOMD/alcomd-vrchat-resources/releases) for local installation.
 
 ## Build
 
