@@ -11,28 +11,28 @@
     ],
     "templates": [
         {
-            "key": "avatars-6000",
-            "archive": "component/templates/avatars-6000.alcomdtemplate"
+            "key": "avatars-2019",
+            "archive": "component/templates/avatars-2019.alcomdtemplate"
+        },
+        {
+            "key": "worlds-2019",
+            "archive": "component/templates/worlds-2019.alcomdtemplate"
         },
         {
             "key": "avatars-2022",
             "archive": "component/templates/avatars-2022.alcomdtemplate"
         },
         {
-            "key": "avatars-2019",
-            "archive": "component/templates/avatars-2019.alcomdtemplate"
-        },
-        {
-            "key": "worlds-6000",
-            "archive": "component/templates/worlds-6000.alcomdtemplate"
-        },
-        {
             "key": "worlds-2022",
             "archive": "component/templates/worlds-2022.alcomdtemplate"
         },
         {
-            "key": "worlds-2019",
-            "archive": "component/templates/worlds-2019.alcomdtemplate"
+            "key": "avatars-6000",
+            "archive": "component/templates/avatars-6000.alcomdtemplate"
+        },
+        {
+            "key": "worlds-6000",
+            "archive": "component/templates/worlds-6000.alcomdtemplate"
         }
     ]
 }

@@ -38,7 +38,7 @@ def check_sources() -> None:
             raise ValueError(f"Unexpected SHA-256 for {name}: {actual}")
 
 
-def template_inputs(key: str, extension_id: str) -> dict[str, bytes]:
+def template_inputs(key: str) -> dict[str, bytes]:
     family, year = key.rsplit("-", maxsplit=1)
     if family not in ("avatars", "worlds") or year not in VERSIONS:
         raise ValueError(f"Unknown template key: {key}")
@@ -62,20 +62,26 @@ def template_inputs(key: str, extension_id: str) -> dict[str, bytes]:
     files[PLAYER_SETTINGS] = settings
 
     if year == "2019":
-        package_manifest = json.loads(files[VPM_MANIFEST])
-        package_manifest["locked"] = {
-            "com.vrchat.base": {"version": "3.4.2"},
-            f"com.vrchat.{family}": {"version": "3.4.2"},
+        direct = json.loads(files[VPM_MANIFEST])["dependencies"]
+        package_manifest = {
+            "dependencies": {key: {"version": value["version"]} for key, value in direct.items()},
+            "locked": {
+                "com.vrchat.base": {"version": "3.4.2"},
+                f"com.vrchat.{family}": {"version": "3.4.2"},
+            },
         }
-        files[VPM_MANIFEST] = json.dumps(package_manifest, sort_keys=True).encode("utf-8")
+        files[VPM_MANIFEST] = json.dumps(package_manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
     files["LICENSE"] = (SOURCE / "LICENSE").read_bytes()
+    name = f"VRChat {family.capitalize()}"
+    name = f"{name} · {unity_version}" if year == "6000" else f"{name} {year}"
     files["package.json"] = json.dumps(
         {
-            "name": f"{extension_id}.templates.{family}.{year}",
-            "displayName": f"VRChat {family.capitalize()} ({unity_version})",
+            "name": f"com.vrclearn.alcomd.templates.vrchat.{family}.{year}",
+            "displayName": name,
         },
         ensure_ascii=False,
+        separators=(",", ":"),
     ).encode("utf-8")
     return files
 
@@ -141,7 +147,6 @@ def build(output: Path) -> None:
         raise FileExistsError(f"Output already exists: {output}")
     check_sources()
     manifest = (ROOT / MANIFEST).read_text(encoding="utf-8")
-    metadata = json.loads(manifest)
     resources = json.loads((ROOT / CATALOG).read_bytes())
 
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -155,7 +160,7 @@ def build(output: Path) -> None:
             path = f"component/templates/{template['key']}.alcomdtemplate"
             if template["archive"] != path:
                 raise ValueError(f"Unexpected archive path for {template['key']}")
-            files = template_inputs(template["key"], metadata["id"])
+            files = template_inputs(template["key"])
             write_archive(staging / path, files)
         build_guest(staging)
         archive = Path(temporary) / output.name
