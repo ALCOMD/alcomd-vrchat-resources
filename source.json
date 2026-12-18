@@ -1,31 +1,40 @@
 {
     "name": "ALCOMD VRChat Resources",
-    "description": "VRChat repositories and project templates for ALCOMD.",
+    "description": "Adds the VRChat Official and Curated VPM repositories and Avatar and Worlds project templates.",
     "author": {
-        "name": "VRCLearn"
+        "name": "VRCLearn",
+        "email": "noreply@vrclearn.com",
+        "url": "https://github.com/VRCLearn"
     },
     "siteUrl": "https://alcomd.github.io/alcomd-vrchat-resources/",
-    "bannerUrl": "https://alcomd.github.io/Template-Extension-Listing/assets/banner.png",
-    "bannerDarkUrl": "https://alcomd.github.io/Template-Extension-Listing/assets/banner-dark.png",
-    "faviconUrl": "https://alcomd.github.io/Template-Extension-Listing/assets/favicon.ico",
+    "bannerUrl": "website/alcomd-banner.png",
+    "bannerDarkUrl": "website/alcomd-banner-dark.png",
+    "faviconUrl": "website/alcomd-icon.ico",
     "infoLink": {
-        "url": "https://github.com/ALCOMD/alcomd-vrchat-resources",
-        "text": "View on GitHub"
+        "text": "GitHub",
+        "url": "https://github.com/ALCOMD/alcomd-vrchat-resources"
     },
     "localizations": {
         "zh-CN": {
-            "description": "适用于 ALCOMD 的 VRChat 存储库与项目模板。"
+            "description": "添加 VRChat 官方与精选 VPM 存储库，以及虚拟形象和世界项目模板。"
         },
         "ja-JP": {
-            "description": "ALCOMD 向けの VRChat リポジトリとプロジェクトテンプレート。"
+            "description": "VRChat の公式・厳選 VPM リポジトリと、アバター・ワールドのプロジェクトテンプレートを追加します。"
+        },
+        "zh-TW": {
+            "description": "提供 VRChat 官方與精選套件庫及虛擬形象與世界專案範本。"
+        },
+        "ko-KR": {
+            "description": "VRChat 공식 및 추천 저장소와 아바타 및 월드 프로젝트 템플릿을 제공합니다."
         }
     },
-    "extensions": [
+    "theme": {
+        "color": "#6CB6FF",
+        "variant": "tonal-spot"
+    },
+    "githubRepos": [
         {
-            "id": "com.vrclearn.alcomd-vrchat-resources",
-            "releases": [
-                "https://github.com/ALCOMD/alcomd-vrchat-resources/releases/download/v0.1.0/alcomd-vrchat-resources-0.1.0.alcomdextension"
-            ]
+            "id": "com.vrclearn.alcomd-vrchat-resources"
         }
     ]
 }
