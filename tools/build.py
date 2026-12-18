@@ -5,19 +5,20 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from io import BytesIO
 from pathlib import Path
 import re
-import shutil
-import subprocess
 import tempfile
 import zipfile
 
 
-ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "templates" / "scaffolds"
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT / "extension"
+SOURCE = PROJECT / "templates" / "scaffolds"
 PACKAGE_NAME = "alcomd-vrchat-resources"
 MANIFEST = "package.json"
-CATALOG = "component/resources.json"
+CATALOG = "resources/catalog.json"
+EXTENSION_ID = "com.vrclearn.alcomd-vrchat-resources"
 VPM_MANIFEST = "Packages/vpm-manifest.json"
 PLAYER_SETTINGS = "ProjectSettings/ProjectSettings.asset"
 VERSIONS = {
@@ -86,9 +87,8 @@ def template_inputs(key: str) -> dict[str, bytes]:
     return files
 
 
-def write_archive(path: Path, files: dict[str, bytes]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, mode="x", allowZip64=False) as archive:
+def write_archive(destination, files: dict[str, bytes]) -> None:
+    with zipfile.ZipFile(destination, mode="w", allowZip64=False) as archive:
         for name, data in sorted(files.items()):
             entry = zipfile.ZipInfo(name)
             entry.create_system = 3
@@ -96,75 +96,56 @@ def write_archive(path: Path, files: dict[str, bytes]) -> None:
             archive.writestr(entry, data)
 
 
-def build_guest(staging: Path) -> None:
-    target = ROOT / "target"
-    subprocess.run(
-        [
-            "cargo",
-            "build",
-            "--locked",
-            "--release",
-            "-p",
-            "alcomd-vrchat-guest",
-            "--target",
-            "wasm32-unknown-unknown",
-            "--target-dir",
-            str(target),
-        ],
-        cwd=ROOT,
-        check=True,
-    )
-    core_wasm = target / "wasm32-unknown-unknown/release/alcomd_vrchat_guest.wasm"
-    subprocess.run(
-        [
-            "cargo",
-            "run",
-            "--locked",
-            "--release",
-            "-p",
-            "alcomd-vrchat-component",
-            "--target-dir",
-            str(target),
-            "--",
-            str(core_wasm),
-            str(staging / "component/extension.wasm"),
-        ],
-        cwd=ROOT,
-        check=True,
-    )
+def unique_object(pairs: list) -> dict:
+    result = {}
+    for name, value in pairs:
+        if name in result:
+            raise ValueError(f"Duplicate member: {name}")
+        result[name] = value
+    return result
 
 
-def content_files(staging: Path) -> dict[str, bytes]:
-    return {
-        entry.relative_to(staging).as_posix(): entry.read_bytes()
-        for entry in staging.rglob("*")
-        if entry.is_file()
+def package_files() -> dict[str, bytes]:
+    check_sources()
+    files = {name: (ROOT / name).read_text(encoding="utf-8").encode("utf-8") for name in (MANIFEST, CATALOG)}
+    manifest = json.loads(files[MANIFEST], object_pairs_hook=unique_object)
+    expected_fields = {
+        "schema", "id", "displayName", "description", "localizations", "version",
+        "api", "author", "license", "resources",
     }
+    if (set(manifest) != expected_fields or manifest["id"] != EXTENSION_ID
+            or any(type(manifest[key]) is not int or manifest[key] != 1 for key in ("api", "schema"))
+            or manifest["resources"] != {"catalog": CATALOG}):
+        raise ValueError("Expected the VRChat resource package manifest")
+    catalog = json.loads(files[CATALOG], object_pairs_hook=unique_object)
+    if (set(catalog) != {"repositories", "templates"}
+            or len(catalog["repositories"]) != 2
+            or {repo["key"] for repo in catalog["repositories"]} != {"official", "curated"}
+            or any(set(repo) != {"key", "url"} or not repo["url"].startswith("https://")
+                   for repo in catalog["repositories"])):
+        raise ValueError("Expected the VRChat Official and Curated repositories")
+    keys = {f"{family}-{year}" for family in ("avatars", "worlds") for year in VERSIONS}
+    if len(catalog["templates"]) != len(keys) or {item["key"] for item in catalog["templates"]} != keys:
+        raise ValueError("Expected the six distinct project templates")
+    for template in catalog["templates"]:
+        key = template["key"]
+        path = f"resources/templates/{key}.alcomdtemplate"
+        if template != {"key": key, "archive": path}:
+            raise ValueError(f"Unexpected archive path for {key}")
+        content = BytesIO()
+        write_archive(content, template_inputs(key))
+        files[path] = content.getvalue()
+    return files
 
 
 def build(output: Path) -> None:
-    if output.exists():
+    if output.exists() or output.is_symlink():
         raise FileExistsError(f"Output already exists: {output}")
-    check_sources()
-    manifest = (ROOT / MANIFEST).read_text(encoding="utf-8")
-    resources = json.loads((ROOT / CATALOG).read_bytes())
-
+    files = package_files()
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".alcomd-vrchat-") as temporary:
-        staging = Path(temporary) / "content"
-        (staging / MANIFEST).parent.mkdir()
-        (staging / MANIFEST).write_bytes(manifest.encode("utf-8"))
-        (staging / CATALOG).parent.mkdir()
-        shutil.copyfile(ROOT / CATALOG, staging / CATALOG)
-        for template in resources["templates"]:
-            path = f"component/templates/{template['key']}.alcomdtemplate"
-            if template["archive"] != path:
-                raise ValueError(f"Unexpected archive path for {template['key']}")
-            files = template_inputs(template["key"])
-            write_archive(staging / path, files)
-        build_guest(staging)
         archive = Path(temporary) / output.name
-        write_archive(archive, content_files(staging))
+        write_archive(archive, files)
         archive.rename(output)
 
 
@@ -202,7 +183,7 @@ def main() -> None:
             parser.error("--release-dir must be a new directory")
         build_release(output)
     else:
-        output = arguments.output or ROOT / f"dist/{PACKAGE_NAME}.alcomdextension"
+        output = arguments.output or PROJECT / f"dist/{PACKAGE_NAME}.alcomdextension"
         output = output.absolute()
         if output.suffix != ".alcomdextension" or output.exists() or output.is_symlink():
             parser.error("--output must be a new .alcomdextension file")
